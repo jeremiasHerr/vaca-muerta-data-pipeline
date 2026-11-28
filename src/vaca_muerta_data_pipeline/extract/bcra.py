@@ -1,11 +1,10 @@
 """Extract USD exchange rates from BCRA Estadisticas Cambiarias API"""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pandas as pd
 import requests
-
 
 BCRA_BASE_URL = "https://api.bcra.gob.ar/estadisticascambiarias/v1.0"
 REQUEST_TIMEOUT_SECONDS = 30
@@ -61,6 +60,7 @@ def parse_usd_rates(payload: dict[str, Any]) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
     return df.sort_values("date").reset_index(drop=True)
 
+
 def extract_usd_rates(start: date, end: date) -> pd.DataFrame:
     """Fetch and parse USD rates, adding the extraction timestamp.
 
@@ -72,5 +72,5 @@ def extract_usd_rates(start: date, end: date) -> pd.DataFrame:
         Parsed rates with an extra extracted_at column in UTC.
     """
     df = parse_usd_rates(fetch_usd_rates(start, end))
-    df["extracted_at"] = datetime.now(timezone.utc)
-    return df    
+    df["extracted_at"] = datetime.now(UTC)
+    return df
