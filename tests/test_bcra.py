@@ -46,12 +46,13 @@ EMPTY_PAYLOAD = {
     "results": [],
 }
 
+
 def test_parse_returns_one_row_per_date_sorted_ascending():
     df = parse_usd_rates(SAMPLE_PAYLOAD)
 
     assert list(df.columns) == OUTPUT_COLUMNS
     assert len(df) == 2
-    assert df["date"].is_monotonic_increasing #checks if the order is ascending
+    assert df["date"].is_monotonic_increasing  # checks if the order is ascending
     assert df.loc[0, "rate"] == 1545.5
 
 
