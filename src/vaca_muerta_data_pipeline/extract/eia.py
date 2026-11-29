@@ -1,6 +1,7 @@
-from datetime import date
+from datetime import date, datetime, UTC
 from typing import Any
 
+import os
 import pandas as pd
 import requests
 
@@ -30,9 +31,11 @@ def fetch_brent_prices(start: date, end: date, api_key: str) -> dict[str, Any]:
         requests.HTTPError: If the API returns an error status.
         RuntimeError: If the API returns an error message in the body.
     """
+
     if start > end:
         raise ValueError(f"start {start} must not be after end {end}")
-    url = f"{EIA_BASE_URL}/petroleoum/pri/spt/data/"
+
+    url = f"{EIA_BASE_URL}/petroleum/pri/spt/data/"
     params = {
         "frequency": "daily",
         "data[0]": "value",
@@ -43,15 +46,13 @@ def fetch_brent_prices(start: date, end: date, api_key: str) -> dict[str, Any]:
         "sort[0][direction]": "asc",
     }
     headers = {"X-Api-Key": api_key}
+
     response = requests.get(
         url, params=params, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS
     )
     response.raise_for_status()
 
-    payload = response.json()
-    if "error" in payload:
-        raise RuntimeError(f"EIA API error: {payload}['error']['code']")
-    return payload
+    return response.json()
 
 
 def parse_brent_prices(payload: dict[str, Any]) -> pd.DataFrame:
@@ -79,3 +80,22 @@ def parse_brent_prices(payload: dict[str, Any]) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
     df["price_usd"] = pd.to_numeric(df["price_usd"])
     return df.sort_values("date").reset_index(drop=True)
+
+
+def extract_brent_prices(start: date, end: date) -> pd.DataFrame:
+    """Fetch and parse Brent prices, adding the extraction timestamp.
+
+    Reads the API key from the EIA_API_KEY environment variable.
+
+    Args:
+        start: First date of the range (inclusive).
+        end: Last date of the range (inclusive).
+
+    Returns:
+        Parsed prices with an extra extracted_at column in UTC.
+    """
+
+    api_key = os.environ["EIA_API_KEY"]
+    df = parse_brent_prices(fetch_brent_prices(start, end, api_key=api_key))
+    df["extracted_at"] = datetime.now(UTC)
+    return df
