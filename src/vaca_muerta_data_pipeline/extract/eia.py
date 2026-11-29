@@ -1,7 +1,7 @@
-from datetime import date, datetime, UTC
+import os
+from datetime import UTC, date, datetime
 from typing import Any
 
-import os
 import pandas as pd
 import requests
 
