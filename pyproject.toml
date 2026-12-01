@@ -23,5 +23,6 @@ build-backend = "uv_build"
 dev = [
     "ipykernel>=7.4.0",
     "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
     "ruff>=0.17.6",
 ]
